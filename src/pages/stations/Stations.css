@@ -1,0 +1,282 @@
+/* ============================================
+   STATIONS PAGES
+   ============================================ */
+.stations-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.stations-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.stations-header h2 {
+  font-size: var(--font-2xl);
+  font-weight: var(--weight-bold);
+}
+
+.stations-header p {
+  color: var(--color-text-tertiary);
+  margin-top: var(--space-1);
+}
+
+.stations-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+  min-height: 500px;
+}
+
+.stations-list-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.stations-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ── Station Card ── */
+.station-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  animation: fadeInUp var(--transition-slow) ease-out both;
+}
+
+.station-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.station-card-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.station-card-arrow {
+  color: var(--color-text-tertiary);
+  opacity: 0;
+  transition: all var(--transition-fast);
+}
+
+.station-card:hover .station-card-arrow {
+  opacity: 1;
+  transform: translateX(4px);
+}
+
+.station-card-name {
+  font-size: var(--font-md);
+  font-weight: var(--weight-semibold);
+}
+
+.station-card-location {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-sm);
+  color: var(--color-text-tertiary);
+}
+
+.station-card-date {
+  font-size: var(--font-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* ── Station Details ── */
+.station-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.station-details-back {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-sm);
+  cursor: pointer;
+  transition: color var(--transition-fast);
+}
+
+.station-details-back:hover {
+  color: var(--color-accent);
+}
+
+.station-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.station-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.station-info-label {
+  font-size: var(--font-xs);
+  color: var(--color-text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+}
+
+.station-info-value {
+  font-weight: var(--weight-medium);
+}
+
+.ports-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+.port-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.port-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.port-card-name {
+  font-weight: var(--weight-semibold);
+}
+
+.port-card-id {
+  font-size: var(--font-xs);
+  color: var(--color-text-tertiary);
+  font-family: var(--font-mono);
+}
+
+/* ── Add Station ── */
+.add-station-page {
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.add-station-page h2 {
+  font-size: var(--font-2xl);
+  font-weight: var(--weight-bold);
+}
+
+.add-station-page>p {
+  color: var(--color-text-tertiary);
+}
+
+.add-station-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.add-station-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.add-station-actions {
+  margin-top: var(--space-4);
+}
+
+/* ── Leaflet Map ── */
+.leaflet-map-container {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  z-index: 1;
+}
+
+.leaflet-container {
+  background: var(--color-bg-secondary) !important;
+  font-family: inherit;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: var(--color-bg-tertiary) !important;
+  color: var(--color-text-primary) !important;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.leaflet-popup-tip {
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-left: none;
+}
+
+.leaflet-popup-content-wrapper {
+  border: 1px solid var(--color-border);
+}
+
+.station-popup-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 160px;
+}
+
+.station-popup-content strong {
+  font-size: var(--font-md);
+  font-weight: var(--weight-bold);
+}
+
+.station-popup-content span {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+}
+
+.leaflet-popup-close-button {
+  color: var(--color-text-tertiary) !important;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .stations-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .stations-map-panel {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .station-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ports-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-station-row {
+    grid-template-columns: 1fr;
+  }
+}
