@@ -177,6 +177,20 @@ export const api = {
     method: 'GET'
   }),
 
+  getStationNearMe: (params) => {
+    const query = new URLSearchParams();
+    if (params.latitude !== undefined) query.append('latitude', params.latitude);
+    if (params.longitude !== undefined) query.append('longitude', params.longitude);
+    if (params.radius !== undefined) query.append('radius', params.radius);
+    if (params.startTime) query.append('startTime', params.startTime);
+    if (params.duration) query.append('duration', params.duration);
+    if (params.availableOnly !== undefined) query.append('availableOnly', params.availableOnly);
+    
+    return fetchWithAuth(`/stations/near-me?${query.toString()}`, {
+      method: 'GET'
+    });
+  },
+
   getStation: (id) => fetchWithAuth(`/stations/${id}`, {
     method: 'GET'
   }),

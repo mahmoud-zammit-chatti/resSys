@@ -24,16 +24,68 @@ export default function StationsList() {
   const [stations, setStations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  
+  const [stationRadius] = useState(() => Number(localStorage.getItem('evcharge_radius')) || 20);
+  const [availableOnly, setAvailableOnly] = useState(false);
+  const [userLocation, setUserLocation] = useState(null);
+  const [locationLoaded, setLocationLoaded] = useState(false);
 
   useEffect(() => {
-    api.getStations().then(data => { setStations(data); setLoading(false); }).catch(() => setLoading(false));
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setUserLocation({
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude
+          });
+          setLocationLoaded(true);
+        },
+        (error) => {
+          console.error("Error getting location:", error);
+          setLocationLoaded(true); // Proceed with fallback
+        },
+        { timeout: 5000 }
+      );
+    } else {
+      setLocationLoaded(true);
+    }
   }, []);
 
-  const filtered = stations.filter(s =>
-    s.stationName.toLowerCase().includes(search.toLowerCase()) ||
-    s.cityName.toLowerCase().includes(search.toLowerCase()) ||
-    s.townName.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    if (!locationLoaded) return;
+    
+    setLoading(true);
+    if (userLocation) {
+      const startTime = new Date().toISOString(); 
+      api.getStationNearMe({
+        latitude: userLocation.latitude,
+        longitude: userLocation.longitude,
+        radius: stationRadius,
+        availableOnly: availableOnly,
+        startTime: startTime,
+        duration: 'PT1H' // 1 hour duration
+      })
+      .then(data => { setStations(data || []); setLoading(false); })
+      .catch((e) => {
+        console.error(e);
+        setLoading(false);
+      });
+    } else {
+      api.getStations()
+        .then(data => { setStations(data || []); setLoading(false); })
+        .catch(() => setLoading(false));
+    }
+  }, [userLocation, locationLoaded, stationRadius, availableOnly]);
+
+  const filtered = stations.filter(s => {
+    const sName = s.stationName || '';
+    const cName = s.cityName || '';
+    const tName = s.townName || '';
+    const searchLower = search.toLowerCase();
+    return sName.toLowerCase().includes(searchLower) ||
+           cName.toLowerCase().includes(searchLower) ||
+           tName.toLowerCase().includes(searchLower);
+  });
 
   if (loading) {
     return (
@@ -60,7 +112,22 @@ export default function StationsList() {
 
       <div className="stations-layout">
         <div className="stations-list-panel">
-          <SearchBar value={search} onChange={setSearch} placeholder="Search stations by name or city..." />
+          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <div style={{ flex: 1, marginBottom: 0 }}>
+              <SearchBar value={search} onChange={setSearch} placeholder="Search stations by name or city..." />
+            </div>
+            {userLocation && (
+              <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', whiteSpace: 'nowrap', fontSize: '0.9rem', color: 'var(--color-text)', padding: '0.5rem 1rem', background: 'var(--color-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', height: '42px' }}>
+                <input 
+                  type="checkbox" 
+                  checked={availableOnly} 
+                  onChange={(e) => setAvailableOnly(e.target.checked)} 
+                  style={{ accentColor: 'var(--color-primary)', width: '16px', height: '16px', cursor: 'pointer' }}
+                />
+                Available Only
+              </label>
+            )}
+          </div>
 
           {filtered.length === 0 ? (
             <EmptyState
@@ -79,9 +146,21 @@ export default function StationsList() {
                   <h4 className="station-card-name">{station.stationName}</h4>
                   <div className="station-card-location">
                     <MapPin size={14} />
-                    <span>{station.cityName}, {station.townName}</span>
+                    <span>
+                      {station.distance !== undefined 
+                        ? `${station.distance.toFixed(1)} km away` 
+                        : `${station.cityName || ''}, ${station.townName || ''}`.replace(/^, |,$| , /g, '')}
+                    </span>
                   </div>
-                  <div className="station-card-date">Added {formatDate(station.createdAt)}</div>
+                  <div className="station-card-date">
+                    {station.allPorts ? (
+                      <span style={{ color: station.availablePortsForSLot?.length > 0 ? 'var(--color-success)' : 'inherit', fontWeight: station.availablePortsForSLot?.length > 0 ? 600 : 400 }}>
+                        {station.availablePortsForSLot?.length || 0} / {station.allPorts?.length || 0} Ports Available
+                      </span>
+                    ) : (
+                      station.createdAt && `Added ${formatDate(station.createdAt)}`
+                    )}
+                  </div>
                 </Card>
               ))}
             </div>
@@ -99,7 +178,11 @@ export default function StationsList() {
                 <Popup className="station-popup">
                   <div className="station-popup-content">
                     <strong>{station.stationName}</strong>
-                    <span>{station.cityName}, {station.townName}</span>
+                    <span>
+                      {station.distance !== undefined 
+                        ? `${station.distance.toFixed(1)} km away` 
+                        : `${station.cityName || ''}, ${station.townName || ''}`.replace(/^, |,$| , /g, '')}
+                    </span>
                     <Button size="sm" onClick={() => navigate(`/stations/${station.stationId}`)} style={{ marginTop: '8px', padding: '4px 8px', fontSize: '10px' }}>
                       View Details
                     </Button>

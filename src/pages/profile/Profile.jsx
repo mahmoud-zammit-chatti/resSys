@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { api } from '../../api/api';
 import { useToast } from '../../contexts/ToastContext';
 import { Card, Button, Badge, Modal } from '../../components/Components';
-import { UserCircle, Mail, Shield, LogOut, Zap } from 'lucide-react';
+import { UserCircle, Mail, Shield, LogOut, Zap, MapPin } from 'lucide-react';
 import './Profile.css';
 
 export default function Profile() {
@@ -14,6 +14,9 @@ export default function Profile() {
   const [email, setEmail] = useState('');
   const [logoutModal, setLogoutModal] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [radius, setRadius] = useState(() => {
+    return Number(localStorage.getItem('evcharge_radius')) || 20;
+  });
 
   useEffect(() => {
     api.getMe().then(e => setEmail(e)).catch(() => {});
@@ -62,6 +65,35 @@ export default function Profile() {
           <div className="profile-row">
             <span className="profile-row-label"><Zap size={16} /> Status</span>
             <Badge status={user?.status || 'ACTIVE'} size="sm" />
+          </div>
+        </div>
+      </Card>
+
+      <Card style={{ marginBottom: '1.5rem' }}>
+        <div className="profile-section">
+          <h4>Settings</h4>
+          <div className="profile-row" style={{ alignItems: 'center' }}>
+            <span className="profile-row-label"><MapPin size={16} /> Search Radius</span>
+            <div className="profile-row-value" style={{ display: 'flex', alignItems: 'center', gap: '1rem', flex: 1 }}>
+              <input 
+                type="range" 
+                min="5" 
+                max="100" 
+                step="5"
+                value={radius} 
+                onChange={(e) => setRadius(Number(e.target.value))}
+                onMouseUp={(e) => {
+                  localStorage.setItem('evcharge_radius', e.target.value);
+                  toast.success(`Search radius updated to ${e.target.value} km`);
+                }}
+                onTouchEnd={(e) => {
+                  localStorage.setItem('evcharge_radius', e.target.value);
+                  toast.success(`Search radius updated to ${e.target.value} km`);
+                }}
+                style={{ flex: 1, cursor: 'pointer', accentColor: 'var(--color-primary)' }}
+              />
+              <span style={{ fontWeight: 600, minWidth: '55px' }}>{radius} km</span>
+            </div>
           </div>
         </div>
       </Card>
