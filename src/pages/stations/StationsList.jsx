@@ -58,16 +58,22 @@ export default function StationsList() {
     if (!locationLoaded) return;
     
     setLoading(true);
+    setStations([]); // Force clear previous state so it doesn't leak into the new tab
+    
     if (viewMode === 'near-me' && userLocation) {
-      const startTime = new Date().toISOString(); 
-      api.getStationNearMe({
+      const requestParams = {
         latitude: userLocation.latitude,
         longitude: userLocation.longitude,
         radius: stationRadius,
-        availableOnly: availableOnly,
-        startTime: startTime,
-        duration: 'PT1H' // 1 hour duration
-      })
+        availableOnly: availableOnly
+      };
+
+      if (availableOnly) {
+        requestParams.startTime = new Date().toISOString();
+        requestParams.duration = 'PT1H';
+      }
+      
+      api.getStationNearMe(requestParams)
       .then(data => { setStations(data || []); setLoading(false); })
       .catch((e) => {
         console.error(e);
