@@ -29,6 +29,7 @@ export default function StationsList() {
   const [availableOnly, setAvailableOnly] = useState(false);
   const [userLocation, setUserLocation] = useState(null);
   const [locationLoaded, setLocationLoaded] = useState(false);
+  const [viewMode, setViewMode] = useState('near-me');
 
   useEffect(() => {
     if (navigator.geolocation) {
@@ -42,11 +43,13 @@ export default function StationsList() {
         },
         (error) => {
           console.error("Error getting location:", error);
+          setViewMode('all');
           setLocationLoaded(true); // Proceed with fallback
         },
         { timeout: 5000 }
       );
     } else {
+      setViewMode('all');
       setLocationLoaded(true);
     }
   }, []);
@@ -55,7 +58,7 @@ export default function StationsList() {
     if (!locationLoaded) return;
     
     setLoading(true);
-    if (userLocation) {
+    if (viewMode === 'near-me' && userLocation) {
       const startTime = new Date().toISOString(); 
       api.getStationNearMe({
         latitude: userLocation.latitude,
@@ -75,7 +78,7 @@ export default function StationsList() {
         .then(data => { setStations(data || []); setLoading(false); })
         .catch(() => setLoading(false));
     }
-  }, [userLocation, locationLoaded, stationRadius, availableOnly]);
+  }, [userLocation, locationLoaded, stationRadius, availableOnly, viewMode]);
 
   const filtered = stations.filter(s => {
     const sName = s.stationName || '';
@@ -105,9 +108,46 @@ export default function StationsList() {
           <h2>Charging Stations</h2>
           <p>{stations.length} station{stations.length !== 1 ? 's' : ''} available</p>
         </div>
-        {isAdmin && (
-          <Button onClick={() => navigate('/stations/add')} icon={Plus}>Add Station</Button>
-        )}
+        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '0.25rem', background: 'var(--color-surface)', padding: '0.25rem', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)' }}>
+            <button 
+               onClick={() => setViewMode('near-me')}
+               disabled={!userLocation && locationLoaded}
+               style={{ 
+                 padding: '0.4rem 0.8rem', 
+                 border: 'none', 
+                 background: viewMode === 'near-me' ? 'var(--color-primary)' : 'transparent',
+                 color: viewMode === 'near-me' ? '#fff' : 'var(--color-text)',
+                 borderRadius: 'var(--radius-sm)',
+                 cursor: (!userLocation && locationLoaded) ? 'not-allowed' : 'pointer',
+                 fontSize: '0.85rem',
+                 fontWeight: viewMode === 'near-me' ? 600 : 500,
+                 transition: 'all 0.2s ease'
+               }}
+            >
+              Near Me
+            </button>
+            <button 
+               onClick={() => setViewMode('all')}
+               style={{ 
+                 padding: '0.4rem 0.8rem', 
+                 border: 'none', 
+                 background: viewMode === 'all' ? 'var(--color-primary)' : 'transparent',
+                 color: viewMode === 'all' ? '#fff' : 'var(--color-text)',
+                 borderRadius: 'var(--radius-sm)',
+                 cursor: 'pointer',
+                 fontSize: '0.85rem',
+                 fontWeight: viewMode === 'all' ? 600 : 500,
+                 transition: 'all 0.2s ease'
+               }}
+            >
+              All Stations
+            </button>
+          </div>
+          {isAdmin && (
+            <Button onClick={() => navigate('/stations/add')} icon={Plus}>Add Station</Button>
+          )}
+        </div>
       </div>
 
       <div className="stations-layout">
@@ -116,7 +156,7 @@ export default function StationsList() {
             <div style={{ flex: 1, marginBottom: 0 }}>
               <SearchBar value={search} onChange={setSearch} placeholder="Search stations by name or city..." />
             </div>
-            {userLocation && (
+            {userLocation && viewMode === 'near-me' && (
               <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', whiteSpace: 'nowrap', fontSize: '0.9rem', color: 'var(--color-text)', padding: '0.5rem 1rem', background: 'var(--color-surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', height: '42px' }}>
                 <input 
                   type="checkbox" 
