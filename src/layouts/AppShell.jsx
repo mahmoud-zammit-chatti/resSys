@@ -38,7 +38,7 @@ export default function AppShell() {
     if (p === '/stations/add') return 'Add Station';
     if (p.startsWith('/stations/')) return 'Station Details';
     if (p === '/profile') return 'Profile';
-    return 'EV Charge';
+    return 'VoltBook';
   };
 
   return (
@@ -48,7 +48,7 @@ export default function AppShell() {
         <div className="sidebar-header">
           <div className="sidebar-logo" onClick={() => navigate('/dashboard')}>
             <div className="logo-icon"><Zap size={22} /></div>
-            <span className="logo-text">EV<span className="logo-accent">Charge</span></span>
+            <span className="logo-text">Volt<span className="logo-accent">Book</span></span>
           </div>
           <button className="sidebar-close-mobile" onClick={() => setSideOpen(false)}>
             <X size={20} />

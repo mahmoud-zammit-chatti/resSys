@@ -19,7 +19,7 @@ export default function Landing() {
       <header className="landing-header">
         <div className="landing-header-logo">
           <div className="landing-logo-icon"><Zap size={22} /></div>
-          <span className="logo-text">EV<span className="logo-accent">Charge</span></span>
+          <span className="logo-text">Volt<span className="logo-accent">Book</span></span>
         </div>
         <div className="landing-header-actions">
           <Link to="/login"><Button variant="ghost" size="sm">Sign in</Button></Link>
@@ -107,7 +107,7 @@ export default function Landing() {
 
       {/* Footer */}
       <footer className="landing-footer">
-        <span>© 2026 EVCharge — Premium EV Charging for Tunisia</span>
+        <span>© 2026 VoltBook — Premium EV Charging for Tunisia</span>
       </footer>
     </div>
   );
