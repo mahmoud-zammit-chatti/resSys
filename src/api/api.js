@@ -217,5 +217,40 @@ export const api = {
 
   deleteStation: (id) => fetchWithAuth(`/stations/${id}`, {
     method: 'DELETE'
+  }),
+
+  // Reservations
+  addReservation: (data) => fetchWithAuth('/reservations/', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  }),
+
+  confirmReservation: (reservationId, data) => fetchWithAuth(`/reservations/confirmation/${reservationId}`, {
+    method: 'PUT',
+    body: JSON.stringify(data)
+  }),
+
+  resendConfirmation: (reservationId) => fetchWithAuth(`/reservations/resend-confirmation-request/${reservationId}`, {
+    method: 'POST'
+  }),
+
+  getAllReservations: () => fetchWithAuth('/reservations/getAll', {
+    method: 'GET'
+  }),
+
+  getReservationsByStatus: (status) => fetchWithAuth(`/reservations/getAll/status/${status}`, {
+    method: 'GET'
+  }),
+
+  getReservationsByCar: (carId) => fetchWithAuth(`/reservations/getAll/car/${carId}`, {
+    method: 'GET'
+  }),
+
+  getReservationById: (reservationId) => fetchWithAuth(`/reservations/${reservationId}`, {
+    method: 'GET'
+  }),
+
+  cancelReservation: (reservationId, reason) => fetchWithAuth(`/reservations/cancel/reservation/${reservationId}/reason/${encodeURIComponent(reason)}`, {
+    method: 'PUT'
   })
 };
