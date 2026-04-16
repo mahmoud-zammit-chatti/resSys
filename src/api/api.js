@@ -2,10 +2,10 @@ const API_BASE_URL = 'https://reservationsystem-rky4.onrender.com/api/v1';
 
 async function fetchWithAuth(endpoint, options = {}, isRetry = false) {
   const tokens = JSON.parse(localStorage.getItem('evcharge_tokens') || 'null');
-  
+
   const headers = new Headers(options.headers || {});
-  
-  // If we are passing FormData, do NOT set Content-Type to application/json
+
+  // If we are passing FormData, do NOT set Content-Type to application/json 
   // fetch will automatically set it to multipart/form-data with the correct boundary
   if (!(options.body instanceof FormData)) {
     if (!headers.has('Content-Type')) {
@@ -39,12 +39,12 @@ async function fetchWithAuth(endpoint, options = {}, isRetry = false) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refreshToken: tokens.refreshToken })
         });
-        
+
         if (refreshResponse.ok) {
           const newTokens = await refreshResponse.json();
           localStorage.setItem('evcharge_tokens', JSON.stringify({
             accessToken: newTokens.accessToken,
-            refreshToken: newTokens.refreshToken || tokens.refreshToken 
+            refreshToken: newTokens.refreshToken || tokens.refreshToken
           }));
           // Retry original request
           return fetchWithAuth(endpoint, options, true);
@@ -70,7 +70,7 @@ async function fetchWithAuth(endpoint, options = {}, isRetry = false) {
   // Handle empty responses
   const text = await response.text();
   if (!text) return null;
-  
+
   // Handle JSON vs Text
   try {
     return JSON.parse(text);
@@ -93,8 +93,8 @@ export const api = {
 
   logout: () => fetchWithAuth('/auth/logout', {
     method: 'POST',
-    body: JSON.stringify({ 
-      refreshToken: JSON.parse(localStorage.getItem('evcharge_tokens') || '{}').refreshToken 
+    body: JSON.stringify({
+      refreshToken: JSON.parse(localStorage.getItem('evcharge_tokens') || '{}').refreshToken
     })
   }),
 
@@ -185,7 +185,7 @@ export const api = {
     if (params.startTime) query.append('startTime', params.startTime);
     if (params.duration) query.append('duration', params.duration);
     if (params.availableOnly !== undefined) query.append('availableOnly', params.availableOnly);
-    
+
     return fetchWithAuth(`/stations/near-me?${query.toString()}`, {
       method: 'GET'
     });
@@ -207,7 +207,7 @@ export const api = {
     params.append('latitude', data.latitude);
     params.append('city', data.city);
     params.append('town', data.town);
-    
+
     return fetchWithAuth('/stations/add-station', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
