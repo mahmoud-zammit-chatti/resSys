@@ -45,13 +45,16 @@ export function AuthProvider({ children }) {
     try {
       const result = await api.login(data);
       // Immediately set tokens so api.getMe() can use them
+      const accessToken = result.accessToken || result.access_token || result.token;
+      const refreshToken = result.refreshToken || result.refresh_token;
+
       localStorage.setItem('evcharge_tokens', JSON.stringify({
-        accessToken: result.accessToken,
-        refreshToken: result.refreshToken
+        accessToken,
+        refreshToken
       }));
-      setTokens({ accessToken: result.accessToken, refreshToken: result.refreshToken });
+      setTokens({ accessToken, refreshToken });
       
-      const decoded = jwtDecode(result.accessToken) || {};
+      const decoded = jwtDecode(accessToken) || {};
       const claimsRole = decoded.role || decoded.roles || 'USER';
       
       let finalStatus = 'INACTIVE';
