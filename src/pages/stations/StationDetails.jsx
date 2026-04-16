@@ -37,7 +37,8 @@ export default function StationDetails() {
   if (loading) return <PageLoader message="Loading station details..." />;
   if (!data) return <div style={{ textAlign: 'center', padding: 'var(--space-16)', color: 'var(--color-text-tertiary)' }}>Station not found</div>;
 
-  const { station, ports } = data;
+  const station = data;
+  const ports = data.ports || data.allPorts || [];
   const available = ports.filter(p => p.status === 'AVAILABLE').length;
   const reserved = ports.filter(p => p.status === 'RESERVED').length;
   const outOfService = ports.filter(p => p.status === 'OUT_OF_SERVICE').length;

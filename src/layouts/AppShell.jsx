@@ -20,7 +20,7 @@ export default function AppShell() {
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { path: '/cars', icon: Car, label: 'My Cars' },
     { path: '/stations', icon: MapPin, label: 'Stations' },
-    { path: '/reservations', icon: Calendar, label: 'Reservations', disabled: true, badge: 'Soon' },
+    { path: '/reservations', icon: Calendar, label: 'Reservations' },
     { path: '/notifications', icon: Bell, label: 'Notifications', disabled: true, badge: 'Soon' },
   ];
 

@@ -105,7 +105,7 @@ function App() {
                 <Route path="/profile" element={<Profile />} />
 
                 {/* Coming Soon */}
-                <Route path="/reservations" element={<ComingSoon feature="Reservations" />} />
+                <Route path="/reservations" element={<ReservationsList />} />
                 <Route path="/notifications" element={<ComingSoon feature="Notifications" />} />
 
                 {/* Admin */}
