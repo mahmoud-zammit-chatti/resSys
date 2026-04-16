@@ -17,9 +17,26 @@ export default function StationDetails() {
   const [loading, setLoading] = useState(true);
   const [deleteModal, setDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  
+  const [cars, setCars] = useState([]);
+  const [bookingPort, setBookingPort] = useState(null);
+  const [bookingFormData, setBookingFormData] = useState({
+    carId: '',
+    duration: 1,
+    contactNumber: '',
+    startDate: new Date().toISOString().split('T')[0],
+    startTimeHour: new Date().getHours()
+  });
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+  
+  const [confirmModalOpen, setConfirmModalOpen] = useState(false);
+  const [pendingReservationId, setPendingReservationId] = useState(null);
+  const [otpCode, setOtpCode] = useState('');
+  const [confirming, setConfirming] = useState(false);
 
   useEffect(() => {
     api.getStationPorts(id).then(d => { setData(d); setLoading(false); }).catch(() => setLoading(false));
+    api.getMyCars().then(c => setCars(c)).catch(() => {});
   }, [id]);
 
   const handleDelete = async () => {
@@ -32,6 +49,54 @@ export default function StationDetails() {
       toast.error('Failed to delete station');
     }
     setDeleting(false);
+  };
+
+  const handleOpenBooking = (port) => {
+    setBookingPort(port);
+    setBookingFormData(prev => ({ 
+      ...prev, 
+      carId: cars[0]?.carId || '', 
+      startDate: new Date().toISOString().split('T')[0], 
+      startTimeHour: new Date().getHours() 
+    }));
+  };
+
+  const handleBookingSubmit = async () => {
+    if (!bookingFormData.carId || !bookingFormData.contactNumber) {
+      toast.error('Please fill in all required fields');
+      return;
+    }
+    setBookingSubmitting(true);
+    try {
+      const response = await api.addReservation({
+        portId: bookingPort.id,
+        ...bookingFormData
+      });
+      setPendingReservationId(response.reservationId);
+      setBookingPort(null);
+      setConfirmModalOpen(true);
+    } catch (e) {
+      toast.error(e.message || 'Failed to submit reservation');
+    }
+    setBookingSubmitting(false);
+  };
+
+  const handleConfirmOtp = async () => {
+    if (otpCode.length !== 6) {
+      toast.error('Please enter a valid 6-digit code');
+      return;
+    }
+    setConfirming(true);
+    try {
+      await api.confirmReservation(pendingReservationId, { code: otpCode });
+      toast.success('Reservation confirmed successfully!');
+      setConfirmModalOpen(false);
+      setOtpCode('');
+      navigate('/reservations');
+    } catch (e) {
+      toast.error(e.message || 'Confirmation failed');
+    }
+    setConfirming(false);
   };
 
   if (loading) return <PageLoader message="Loading station details..." />;
@@ -130,7 +195,14 @@ export default function StationDetails() {
                   <span className="port-card-name">{port.name}</span>
                   <Badge status={port.status} size="sm" />
                 </div>
-                <span className="port-card-id">ID: {port.accessIdentifier}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'var(--space-4)' }}>
+                  <span className="port-card-id">ID: {port.accessIdentifier}</span>
+                  {port.status === 'AVAILABLE' && (
+                    <Button variant="primary" size="sm" onClick={() => handleOpenBooking(port)}>
+                      Reserve
+                    </Button>
+                  )}
+                </div>
               </Card>
             ))}
           </div>
@@ -154,6 +226,106 @@ export default function StationDetails() {
           Are you sure you want to delete <strong>{station.stationName}</strong>?
           This will also remove all associated ports. This action cannot be undone.
         </p>
+      </Modal>
+
+      {/* Booking Modal */}
+      <Modal
+        open={!!bookingPort}
+        onClose={() => setBookingPort(null)}
+        title={`Reserve Port ${bookingPort?.name}`}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setBookingPort(null)}>Cancel</Button>
+            <Button variant="primary" onClick={handleBookingSubmit} loading={bookingSubmitting}>Book Port</Button>
+          </>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          <div className="input-group">
+            <label className="input-label">Select Vehicle</label>
+            <select 
+              className="input-field"
+              value={bookingFormData.carId}
+              onChange={(e) => setBookingFormData({...bookingFormData, carId: e.target.value})}
+            >
+              <option value="">Select a car</option>
+              {cars.map(c => <option key={c.carId} value={c.carId}>{c.plateNumber}</option>)}
+            </select>
+          </div>
+          <div className="input-group">
+            <label className="input-label">Contact Number</label>
+            <input 
+              type="text"
+              className="input-field" 
+              placeholder="Your phone number"
+              value={bookingFormData.contactNumber}
+              onChange={(e) => setBookingFormData({...bookingFormData, contactNumber: e.target.value})}
+            />
+          </div>
+          <div className="input-group">
+            <label className="input-label">Date</label>
+            <input 
+              type="date"
+              className="input-field" 
+              value={bookingFormData.startDate}
+              onChange={(e) => setBookingFormData({...bookingFormData, startDate: e.target.value})}
+            />
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 'var(--space-4)' }}>
+            <div className="input-group">
+              <label className="input-label">Start Time (Hour)</label>
+              <input 
+                type="number"
+                min="0"
+                max="23"
+                className="input-field" 
+                value={bookingFormData.startTimeHour}
+                onChange={(e) => setBookingFormData({...bookingFormData, startTimeHour: parseInt(e.target.value)})}
+              />
+            </div>
+            <div className="input-group">
+              <label className="input-label">Duration (Hours)</label>
+              <input 
+                type="number"
+                min="1"
+                className="input-field" 
+                value={bookingFormData.duration}
+                onChange={(e) => setBookingFormData({...bookingFormData, duration: parseInt(e.target.value)})}
+              />
+            </div>
+          </div>
+        </div>
+      </Modal>
+
+      {/* Confirm OTP Modal */}
+      <Modal
+        open={confirmModalOpen}
+        onClose={() => setConfirmModalOpen(false)}
+        title={`Confirm Reservation`}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmModalOpen(false)}>Cancel</Button>
+            <Button variant="primary" onClick={handleConfirmOtp} loading={confirming}>Verify & Confirm</Button>
+          </>
+        }
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-4)' }}>
+          <p style={{ color: 'var(--color-text-secondary)' }}>
+            Your reservation is pending. Enter the 6-digit confirmation code you received to confirm.
+          </p>
+          <div className="input-group">
+            <label className="input-label">Confirmation Code</label>
+            <input 
+              type="text"
+              className="input-field" 
+              placeholder="000000"
+              maxLength={6}
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value)}
+              autoFocus
+            />
+          </div>
+        </div>
       </Modal>
     </div>
   );

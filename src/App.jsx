@@ -24,6 +24,7 @@ import StationsList from './pages/stations/StationsList';
 import StationDetails from './pages/stations/StationDetails';
 import AddStation from './pages/stations/AddStation';
 import Profile from './pages/profile/Profile';
+import ReservationsList from './pages/reservations/ReservationsList';
 
 // State Pages
 import { NotFound, ComingSoon } from './pages/states/StatePages';
