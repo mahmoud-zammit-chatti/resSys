@@ -34,26 +34,45 @@ export default function StationsList() {
   const [viewMode, setViewMode] = useState('near-me');
 
   useEffect(() => {
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setUserLocation({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude
-          });
-          setLocationLoaded(true);
-        },
-        (error) => {
-          console.error("Error getting location:", error);
-          setViewMode('all');
-          setLocationLoaded(true); // Proceed with fallback
-        },
-        { timeout: 5000 }
-      );
-    } else {
-      setViewMode('all');
-      setLocationLoaded(true);
+    const tryIPFallback = () => {
+      // Fallback: IP-based geolocation via ipapi.co (free, no key needed)
+      fetch('https://ipapi.co/json/')
+        .then(res => res.json())
+        .then(data => {
+          if (data.latitude && data.longitude) {
+            setUserLocation({ latitude: data.latitude, longitude: data.longitude });
+          } else {
+            setViewMode('all');
+          }
+        })
+        .catch(() => setViewMode('all'))
+        .finally(() => setLocationLoaded(true));
+    };
+
+    if (!navigator.geolocation) {
+      tryIPFallback();
+      return;
     }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        });
+        setLocationLoaded(true);
+      },
+      (error) => {
+        console.warn('Browser geolocation failed, falling back to IP geolocation:', error.message);
+        // If user denied permission or GPS unavailable, fall back to IP lookup
+        tryIPFallback();
+      },
+      {
+        enableHighAccuracy: true, // Request GPS-level accuracy (not just WiFi/cell tower)
+        timeout: 15000,           // Give it up to 15s to get a GPS fix
+        maximumAge: 0,            // Never use a cached position
+      }
+    );
   }, []);
 
   useEffect(() => {
