@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:8080/api/v1';
+const API_BASE_URL = 'https://reservationsystem-rky4.onrender.com/api/v1';
 
 // Refresh lock: ensures only ONE token refresh runs at a time.
 // All concurrent 401 requests wait for the same refresh promise instead of
