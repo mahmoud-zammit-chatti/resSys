@@ -25,6 +25,7 @@ import StationDetails from './pages/stations/StationDetails';
 import AddStation from './pages/stations/AddStation';
 import Profile from './pages/profile/Profile';
 import ReservationsList from './pages/reservations/ReservationsList';
+import ReservationDetails from './pages/reservations/ReservationDetails';
 
 // State Pages
 import { NotFound, ComingSoon } from './pages/states/StatePages';
@@ -107,6 +108,7 @@ function App() {
 
                 {/* Coming Soon */}
                 <Route path="/reservations" element={<ReservationsList />} />
+                <Route path="/reservations/:id" element={<ReservationDetails />} />
                 <Route path="/notifications" element={<ComingSoon feature="Notifications" />} />
 
                 {/* Admin */}

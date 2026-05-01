@@ -1,0 +1,219 @@
+/* ══════════════════════════════════════════
+   RESERVATIONS PAGES
+   ══════════════════════════════════════════ */
+
+/* ── Reservations List ── */
+.reservations-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.reservations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.reservations-header h2 {
+  font-size: var(--font-xl);
+  font-weight: var(--weight-bold);
+}
+
+.reservations-header p {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-sm);
+}
+
+.reservations-filters {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: var(--space-1);
+}
+
+.reservations-filters::-webkit-scrollbar {
+  display: none;
+}
+
+.reservations-grid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* ── Reservation Card ── */
+.reservation-card {
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.reservation-card:hover {
+  border-color: var(--color-primary);
+}
+
+.reservation-card-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.reservation-card-main {
+  display: flex;
+  gap: var(--space-4);
+  flex: 1;
+  min-width: 0;
+}
+
+.reservation-card-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-dim);
+  color: var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reservation-card-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.reservation-card-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.reservation-card-header h3 {
+  font-size: var(--font-md);
+  font-weight: var(--weight-bold);
+}
+
+.reservation-card-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-2);
+  font-size: var(--font-sm);
+  color: var(--color-text-tertiary);
+}
+
+.reservation-detail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reservation-card-actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/* ── Reservation Details Page ── */
+.reservation-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: 720px;
+}
+
+.reservation-details-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-tertiary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-sm);
+  padding: 0;
+  transition: color 0.2s ease;
+}
+
+.reservation-details-back:hover {
+  color: var(--color-text);
+}
+
+.reservation-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.reservation-info-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.reservation-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.reservation-info-row:last-child {
+  border-bottom: none;
+}
+
+.reservation-info-label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-tertiary);
+  font-size: var(--font-sm);
+  font-weight: var(--weight-medium);
+}
+
+.reservation-info-value {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text);
+  text-align: right;
+  word-break: break-all;
+}
+
+.reservation-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .reservation-card-content {
+    flex-direction: column;
+  }
+
+  .reservation-card-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .reservation-card-details {
+    grid-template-columns: 1fr;
+  }
+
+  .reservation-info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+
+  .reservation-info-value {
+    text-align: left;
+  }
+}

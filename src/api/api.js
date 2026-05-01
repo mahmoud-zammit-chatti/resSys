@@ -1,11 +1,50 @@
-const API_BASE_URL = 'https://reservationsystem-rky4.onrender.com/api/v1';
+const API_BASE_URL = 'http://localhost:8080/api/v1';
+
+// Refresh lock: ensures only ONE token refresh runs at a time.
+// All concurrent 401 requests wait for the same refresh promise instead of
+// each triggering their own, which would exhaust the refresh token immediately.
+let _refreshPromise = null;
+
+async function doRefresh() {
+  if (_refreshPromise) return _refreshPromise; // reuse in-flight refresh
+
+  _refreshPromise = (async () => {
+    const tokens = JSON.parse(localStorage.getItem('evcharge_tokens') || 'null');
+    if (!tokens?.refreshToken) throw new Error('No refresh token');
+
+    const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refreshToken: tokens.refreshToken })
+    });
+
+    if (!res.ok) {
+      // Refresh rejected — clear session and redirect
+      localStorage.removeItem('evcharge_tokens');
+      localStorage.removeItem('evcharge_user');
+      window.location.href = '/login';
+      throw { status: 401, message: 'Session expired. Please log in again.' };
+    }
+
+    const newTokens = await res.json();
+    localStorage.setItem('evcharge_tokens', JSON.stringify({
+      accessToken: newTokens.accessToken,
+      refreshToken: newTokens.refreshToken || tokens.refreshToken
+    }));
+    return newTokens;
+  })().finally(() => {
+    _refreshPromise = null; // release lock when done (success or failure)
+  });
+
+  return _refreshPromise;
+}
 
 async function fetchWithAuth(endpoint, options = {}, isRetry = false) {
   const tokens = JSON.parse(localStorage.getItem('evcharge_tokens') || 'null');
 
   const headers = new Headers(options.headers || {});
 
-  // If we are passing FormData, do NOT set Content-Type to application/json 
+  // If we are passing FormData, do NOT set Content-Type to application/json
   // fetch will automatically set it to multipart/form-data with the correct boundary
   if (!(options.body instanceof FormData)) {
     if (!headers.has('Content-Type')) {
@@ -31,30 +70,11 @@ async function fetchWithAuth(endpoint, options = {}, isRetry = false) {
       errorData = { message: 'An unexpected error occurred' };
     }
 
-    // Handle 401 Unauthorized (Token expired)
+    // Handle 401 Unauthorized (token expired) — use the refresh lock
     if (response.status === 401 && !isRetry && tokens?.refreshToken) {
       try {
-        const refreshResponse = await fetch(`${API_BASE_URL}/auth/refresh`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ refreshToken: tokens.refreshToken })
-        });
-
-        if (refreshResponse.ok) {
-          const newTokens = await refreshResponse.json();
-          localStorage.setItem('evcharge_tokens', JSON.stringify({
-            accessToken: newTokens.accessToken,
-            refreshToken: newTokens.refreshToken || tokens.refreshToken
-          }));
-          // Retry original request
-          return fetchWithAuth(endpoint, options, true);
-        } else {
-          // Refresh failed, clean up
-          localStorage.removeItem('evcharge_tokens');
-          localStorage.removeItem('evcharge_user');
-          window.location.href = '/login';
-          throw { status: 401, message: 'Session expired. Please log in again.' };
-        }
+        await doRefresh(); // waits for a shared refresh; no duplicate calls
+        return fetchWithAuth(endpoint, options, true); // retry with new token
       } catch (refreshError) {
         throw { status: 401, message: 'Session expired. Please log in again.' };
       }
@@ -199,36 +219,68 @@ export const api = {
     method: 'GET'
   }),
 
-  addStation: (data) => {
-    // The backend uses bindable query parameters/fields for this particular POST since there's no @RequestBody
-    const params = new URLSearchParams();
-    params.append('stationName', data.stationName);
-    params.append('longitude', data.longitude);
-    params.append('latitude', data.latitude);
-    params.append('city', data.city);
-    params.append('town', data.town);
-
-    return fetchWithAuth('/stations/add-station', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: params.toString()
-    });
-  },
+  addStation: (data) => fetchWithAuth('/stations/add-station', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  }),
 
   deleteStation: (id) => fetchWithAuth(`/stations/${id}`, {
     method: 'DELETE'
   }),
 
-  // Reservations
-  addReservation: (data) => fetchWithAuth('/reservations/', {
+  // Ports
+  addPort: (stationId, data) => fetchWithAuth(`/stations/${stationId}/ports`, {
     method: 'POST',
     body: JSON.stringify(data)
   }),
 
-  confirmReservation: (reservationId, data) => fetchWithAuth(`/reservations/confirmation/${reservationId}`, {
+  getStationPortsList: (stationId) => fetchWithAuth(`/stations/${stationId}/ports`, {
+    method: 'GET'
+  }),
+
+  updatePort: (stationId, portId, data) => fetchWithAuth(`/stations/${stationId}/ports/${portId}`, {
     method: 'PUT',
     body: JSON.stringify(data)
   }),
+
+  deletePort: (stationId, portId) => fetchWithAuth(`/stations/${stationId}/ports/${portId}`, {
+    method: 'DELETE',
+    body: JSON.stringify({ newName: '_' })
+  }),
+
+  getPortTimeSlots: (stationId, portId, date, duration) =>
+    fetchWithAuth(`/stations/${stationId}/ports/${portId}/slots/${date}/duration/${duration}`, {
+      method: 'GET'
+    }),
+
+  getAvailablePorts: (stationId, date, startingTime, duration) =>
+    fetchWithAuth(`/stations/${stationId}/ports/date/${date}/time/${startingTime}/duration/${duration}`, {
+      method: 'GET'
+    }),
+
+  // Reservations
+  addReservation: (data) => {
+    const formData = new FormData();
+    formData.append('portId', data.portId);
+    formData.append('carId', data.carId);
+    formData.append('duration', data.duration);
+    formData.append('contactNumber', data.contactNumber);
+    formData.append('startTimeHour', data.startTimeHour);
+    formData.append('startDate', data.startDate);
+    return fetchWithAuth('/reservations/', {
+      method: 'POST',
+      body: formData
+    });
+  },
+
+  confirmReservation: (reservationId, data) => {
+    const formData = new FormData();
+    formData.append('code', data.code);
+    return fetchWithAuth(`/reservations/confirmation/${reservationId}`, {
+      method: 'PUT',
+      body: formData
+    });
+  },
 
   resendConfirmation: (reservationId) => fetchWithAuth(`/reservations/resend-confirmation-request/${reservationId}`, {
     method: 'POST'

@@ -43,18 +43,18 @@ export default function RegisterResult() {
           </span>
         </div>
 
-        <div className={`channel-item ${result.SmsSent ? 'channel-sent' : 'channel-failed'}`}>
+        <div className={`channel-item ${result.smsSent ? 'channel-sent' : 'channel-failed'}`}>
           <span className="channel-icon">
-            {result.SmsSent ? <CheckCircle size={20} color="var(--color-success)" /> : <XCircle size={20} color="var(--color-danger)" />}
+            {result.smsSent ? <CheckCircle size={20} color="var(--color-success)" /> : <XCircle size={20} color="var(--color-danger)" />}
           </span>
           <div className="channel-text">
             <strong>SMS Verification</strong>
             <div style={{ fontSize: 'var(--font-sm)', color: 'var(--color-text-tertiary)', marginTop: '2px' }}>
-              {result.SmsMsg || (result.SmsSent ? 'OTP sent to your phone' : 'Failed to send SMS')}
+              {result.smsMsg || (result.smsSent ? 'OTP sent to your phone' : 'Failed to send SMS')}
             </div>
           </div>
-          <span className="channel-status-badge" style={{ color: result.SmsSent ? 'var(--color-success)' : 'var(--color-danger)' }}>
-            {result.SmsSent ? 'Sent' : 'Failed'}
+          <span className="channel-status-badge" style={{ color: result.smsSent ? 'var(--color-success)' : 'var(--color-danger)' }}>
+            {result.smsSent ? 'Sent' : 'Failed'}
           </span>
         </div>
       </div>

@@ -76,7 +76,7 @@ export const validators = {
   },
 
   town: (value) => {
-    if (!value || !value.trim()) return 'Town is required';
+    // Town is optional per the backend StationRequestDTO
     return null;
   }
 };

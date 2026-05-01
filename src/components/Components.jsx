@@ -168,14 +168,26 @@ export function FileUploader({ label, accept = 'image/*', onChange, error, value
    ═══════════════════════════════════════ */
 export function Badge({ status, size = 'md' }) {
   const config = {
+    // Car statuses
     VERIFIED: { label: 'Verified', class: 'badge-success' },
     UNVERIFIED: { label: 'Unverified', class: 'badge-warning' },
     BLOCKED: { label: 'Blocked', class: 'badge-danger' },
+    // Port statuses
     AVAILABLE: { label: 'Available', class: 'badge-success' },
     RESERVED: { label: 'Reserved', class: 'badge-info' },
     OUT_OF_SERVICE: { label: 'Out of Service', class: 'badge-danger' },
+    EXPIRING_SOON: { label: 'Expiring Soon', class: 'badge-warning' },
+    // Account statuses
     ACTIVE: { label: 'Active', class: 'badge-success' },
     INACTIVE: { label: 'Inactive', class: 'badge-warning' },
+    // Reservation statuses
+    PENDING_OTP: { label: 'Pending OTP', class: 'badge-warning' },
+    CONFIRMED: { label: 'Confirmed', class: 'badge-success' },
+    CANCELLED: { label: 'Cancelled', class: 'badge-danger' },
+    CHECKED_IN: { label: 'Checked In', class: 'badge-info' },
+    COMPLETED: { label: 'Completed', class: 'badge-success' },
+    NO_SHOW: { label: 'No Show', class: 'badge-danger' },
+    EXPIRED: { label: 'Expired', class: 'badge-default' },
   };
   const c = config[status] || { label: status, class: 'badge-default' };
   return <span className={classNames('badge', c.class, `badge-${size}`)}>{c.label}</span>;

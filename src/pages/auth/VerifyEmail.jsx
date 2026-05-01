@@ -16,7 +16,8 @@ export default function VerifyEmail() {
   const [resending, setResending] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
-  const [email, setEmail] = useState(location.state?.email || '');
+  const passedEmail = location.state?.email || '';
+  const [email, setEmail] = useState(passedEmail);
   const countdown = useCountdown(120);
 
   const handleVerify = async () => {
@@ -69,7 +70,7 @@ export default function VerifyEmail() {
         <p>Enter the 6-digit code sent to <strong>{email || 'your email'}</strong></p>
       </div>
 
-      {!email && (
+      {!passedEmail && (
         <div style={{ marginBottom: 'var(--space-5)' }}>
           <div className="input-group">
             <label className="input-label">Email Address</label>
